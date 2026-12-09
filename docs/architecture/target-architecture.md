@@ -54,8 +54,9 @@ Three layers. Each row is normative; a violation is a defect, not a style prefer
 | **SDK** (this repository) | Exposed models; per-resource clients; read aggregation; write dispatch; validation; typed errors; backend clients; authentication, session and job handling; retry; telemetry | Terraform or framework types; knowledge of the provider schema; backend payload types in public signatures |
 | **Backends** (VCD, Cerberus, …) | Their own resource semantics as defined upstream | Cross-backend orchestration, which belongs to the SDK. The SDK does not reinterpret per-backend semantics: it merges and routes |
 
-The provider talks to one object, the SDK `Client`, and derives per-resource clients from it (§8). It never constructs a backend client and
-never names a backend in code, schema or diagnostics. Backend failures are translated into the unified error model (§7) inside the SDK.
+The provider initializes once through the domain root client package (§8) and builds one client per resource domain from it. The root is
+visible as an entry point; its internals — backend clients, transport, session — never are. The provider never constructs a backend client
+and never names a backend in code, schema or diagnostics. Backend failures are translated into the unified error model (§7) inside the SDK.
 
 "Logic in the SDK" means exactly: cross-backend aggregation, routing, validation of user intent, and the exposed model.
 
@@ -124,8 +125,8 @@ flowchart TB
     end
 
     prov -- "NewClient, Close" --> root
-    prov -- "Read, Create, Update, Delete<br/><i>via client.VDC()</i>" --> vdc
-    root -- "Builds with Deps" --> vdc
+    prov -- "Read, Create, Update, Delete<br/><i>on vdc.Client, built from the root</i>" --> vdc
+    root -- "Builds" --> vdc
     root -. "Constructs" .-> cerberus
     root -. "Constructs" .-> vcdc
     root -. "Builds first" .-> tr
@@ -166,7 +167,7 @@ flowchart TB
     class UP zoneUp;
 ```
 
-**Dependency rule.** Arrows point inward. `internal/` types never appear in a public signature, with one exception: `vdc.Deps` (§5.1).
+**Dependency rule.** Arrows point inward. `internal/` types never appear in a public signature, without exception. A domain package imports the root client package and nothing else above the backends (§5.1, §8); the root never imports a domain package.
 
 ```mermaid
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Inter, Segoe UI, Arial, sans-serif","fontSize":"14px","lineColor":"#64748B","edgeLabelBackground":"#FFFFFF"},"flowchart":{"defaultRenderer":"elk","curve":"basis","nodeSpacing":40,"rankSpacing":70,"padding":14}}}%%
@@ -236,7 +237,20 @@ The set of backends is closed. Each backend is exactly one upstream, one client 
 
 **Why two backends.** Cerberus is a security layer wrapped around VCD: what it serves ends up on VCD. It does not expose every VCD operation, so the SDK also calls VCD directly for what Cerberus lacks, and that need is permanent. The two are not independent peers. VCD holds the data, and Cerberus is the authenticated route to the part of it that CloudAvenue exposes. This is why aggregation and routing (§5) exist, and why the field-ownership table (§6.2) names, per field, the surface to read from and write through.
 
-**Naming.** Identifiers say `VCD`, never `VMware`, and `Cerberus`, never `InfraAPI`. The package is the backend's identity.
+**Backend priority.** Routing is a per-operation, per-required-field decision, in this order:
+
+| Tier | Contract source (the citation anchor of every endpoint and model) | Status |
+|---|---|---|
+| 1. Cerberus | `https://api1.cloudavenue.orange-business.com/documentation/v1/openapi.json` | Preferred: the native platform plane, applies the CloudAvenue rules. Customer-reachable operations are currently limited — vDC flex and a few others — so this tier misses often |
+| 2. InfrAPI | `https://swagger.cloudavenue.orange-business.com/` | Historical CloudAvenue service, now served through the Cerberus proxy (`/infrapicustomerproxy`): a Cerberus microservice, so one token and one client, yet a distinct tier — its swagger, not the Cerberus one, is the contract of its operations. InfrAPI is the original customer-facing API and `iaas` is its successor; the migration was never completed and is not planned, so both stay live permanently, each serving the operations routed to it |
+| 3. VMware | CloudAPI first: `https://developer.broadcom.com/xapis/vmware-cloud-director-openapi/39.1/`; legacy VCD API only when CloudAPI cannot serve the operation: `https://developer.broadcom.com/xapis/vmware-cloud-director-api/39.1/doc/landing-user_operations.html` | Last resort, for what the platform plane does not expose |
+
+Every endpoint definition carries the URL of the document that defines it (the `Docs` field of `transport.Op`, §9). For VCD the spec records
+which of the two references serves the operation and why: a CloudAPI route exists, or it does not. No endpoint is registered without its source.
+
+**Naming.** Identifiers say `VCD`, never `VMware`. The backend is `Cerberus`, never `InfrAPI` — InfrAPI is served through the Cerberus gateway —
+but `infrapi` names the endpoint group and its vocabulary package, because InfrAPI is a tier of the priority above and its contract source
+differs from Cerberus-native operations.
 
 **One client per backend, endpoint groups inside it.** Cerberus serves several microservices behind one gateway and one authentication domain.
 Each microservice is an *endpoint group*, identified by its path prefix (`/infrapicustomerproxy/v2.0`, `/iaas/v1`, `/objectstorage/v1`, …).
@@ -263,13 +277,14 @@ component that knows which backends serve a resource and how.
 
 ```go
 // package vdc (api/vdc): concrete type, constructor, one accepted stutter (the model).
-type Deps struct { // assembled by the root Client, which owns the backend clients (§8)
-    Cerberus  *cerberus.Client
-    VCD       *vcdclient.Client // explicit import alias, §9
-    Telemetry *telemetry.T      // never nil: a no-op when the application configured nothing (§11.3)
+import "github.com/orange-cloudavenue/cloudavenue-sdk-go-v2/client"
+
+type Client struct { // backend handles resolved once from the root (root accessors: §8)
+    cerberus *cerberus.Client
+    vcd      *vcdclient.Client // explicit import alias, §9
+    tel      *telemetry.Handle // never nil: a no-op when the application configured nothing (§11.3)
 }
-type Client struct{ cerberus *cerberus.Client; vcd *vcdclient.Client; tel *telemetry.T }
-func New(deps Deps) *Client // cannot fail, takes no options. Called by the root Client only
+func NewClient(root *client.Client) *Client // cannot fail, takes no options
 
 // Ref names one VDC, by ID or by name. Build it with ByID or ByName.
 type Ref struct{ id, name string }
@@ -297,11 +312,10 @@ type vdcReader interface {
 %%{init: {"theme":"base","themeVariables":{"fontFamily":"Inter, Segoe UI, Arial, sans-serif","fontSize":"14px","lineColor":"#64748B","edgeLabelBackground":"#FFFFFF"},"class":{"hideEmptyMembersBox":true}}}%%
 classDiagram
     direction TB
-    class Client {
-        +VDC() *vdc.Client
+    class Client["client.Client"] {
         +Close() error
     }
-    class VDCClient["vdc.Client"] {
+    class ResourceClient["vdc.Client"] {
         +List(ctx, ListParams) []VDC, error
         +Read(ctx, Ref) *VDC, error
         +Create(ctx, CreateParams) *VDC, error
@@ -315,11 +329,6 @@ classDiagram
     class Ref {
         +ByID(id) Ref
         +ByName(name) Ref
-    }
-    class Deps {
-        +Cerberus *cerberus.Client
-        +VCD *vcdclient.Client
-        +Telemetry *telemetry.T
     }
     class CerberusClient["cerberus.Client"]
     class VCDClient["vcd.Client"]
@@ -363,27 +372,26 @@ classDiagram
         +Error() string
     }
 
-    Client ..> VDCClient : builds with Deps
+    Client ..> ResourceClient : builds
     Client o-- CerberusClient : owns
     Client o-- VCDClient : owns
-    VDCClient --> Deps : New(deps)
-    VDCClient --> CerberusClient
-    VDCClient --> VCDClient
-    VDCClient ..> Ref : takes
-    VDCClient ..> VDC : returns
+    ResourceClient --> Client : NewClient(root)
+    ResourceClient --> CerberusClient
+    ResourceClient --> VCDClient
+    ResourceClient ..> Ref : takes
+    ResourceClient ..> VDC : returns
     VDC *-- Properties
     Properties --> VDCType
     VDCType ..> Group : routeCreate and groupOf map
     CerberusClient ..> Group : takes
     CerberusClient ..> Error : builds with New
-    VDCClient ..> Error : layers with Wrap
+    ResourceClient ..> Error : layers with Wrap
     Error --> Kind
     Error ..|> StdError : implements
     Kind ..|> StdError : implements
 
     style Client fill:#F5F3FF,stroke:#7C3AED,color:#4C1D95,stroke-width:1.5px
-    style VDCClient fill:#F5F3FF,stroke:#7C3AED,color:#4C1D95,stroke-width:1.5px
-    style Deps fill:#F5F3FF,stroke:#7C3AED,color:#4C1D95,stroke-width:1.5px
+    style ResourceClient fill:#F5F3FF,stroke:#7C3AED,color:#4C1D95,stroke-width:1.5px
     style Ref fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:1.5px
     style CerberusClient fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:1.5px
     style VCDClient fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:1.5px
@@ -404,19 +412,22 @@ operations are forbidden: that is how a single object grows into a god object.
 churns on every added method, and no code inside the SDK consumes it. Consumer-side interfaces keep each consumer's method set minimal and
 allow fakes without a large interface.
 
-**`Deps` is the one exception to the rule that `internal/` types stay out of public signatures.** Its fields are internal types, so external code can name `Deps` but cannot populate it: only the root `Client` can call `New`. Making `New` unexported would not work, because the root package could not call it.
+**The root constructor is the only way to build a domain client.** Its parameter is the root client package type: a public signature with no
+`internal/` type, and the import graph itself enforces the rule the earlier `Deps` design stated in prose — no domain client exists before the
+root, and a domain's dependencies are exactly what the root holds. The root exposes the backend clients it owns through exported accessors;
+their return types are `internal/`, so the accessors are callable only from module packages (§8).
 
-**`New` cannot fail and takes no options.** A malformed `Deps` is a wiring mistake inside SDK construction code, and an error return would push
+**`NewClient` cannot fail and takes no options.** A nil or half-built root is a wiring mistake inside SDK construction code, and an error return would push
 nil-handling onto callers who cannot repair it. A per-resource option is added when a consumer needs one. Adding the variadic parameter later
 breaks no caller.
 
 **Rejected:** free functions over a shared `*Client` (hides the operation set, fakes at the wrong granularity); one large interface covering
 every resource (couples every consumer to every resource).
 
-### 5.2 Read merges by field ownership, all-or-nothing
+### 5.2 Read composes by field ownership, all-or-nothing
 
 The field-ownership table (§6.2) fixes one backend of record per field. A read issues at least one request per backend that owns at least one field and
-merges the results by assignment. A single-contributor read is conforming. With several contributors, a failure of any of them fails the read.
+composes the results by assignment. A single-contributor read is conforming. With several contributors, a failure of any of them fails the read.
 No partial or degraded model is returned.
 
 **Rationale.** Terraform persists whatever a read returns. A model missing fields because a backend was briefly unavailable writes nulls or
@@ -487,7 +498,7 @@ func (c *Client) assemble(ctx context.Context, g cerberus.Group, base *cerberus.
     if err != nil {
         return nil, errs.Wrap(err, errs.Op("VDC.Read"))
     }
-    return mergeVDC(g, base, rec), nil // assignment by ownership table; sets Properties.Type
+    return composeVDC(g, base, rec), nil // assignment by ownership table; sets Properties.Type
 }
 
 func (c *Client) Create(ctx context.Context, p CreateParams) (_ *VDC, err error) {
@@ -579,7 +590,7 @@ sequenceDiagram
         C-->>P: errs.Wrap(err), no partial model
     else ok
         V-->>C: record
-        C->>C: mergeVDC by ownership table, set Properties.Type
+        C->>C: composeVDC by ownership table, set Properties.Type
         C-->>P: *VDC
     end
 ```
@@ -636,8 +647,8 @@ sequenceDiagram
     end
 
 
-    P->>C: Update or Delete(ctx, params)
-    C->>C: Read(params): current, with Properties.Type
+    P->>C: Update(ctx, Ref, UpdateParams) or Delete(ctx, Ref)
+    C->>C: Read(ctx, Ref): current, with Properties.Type
     C->>C: groupOf(current), no routing state kept
     rect rgba(254, 243, 199, 0.35)
         alt Update
@@ -700,7 +711,9 @@ var ownership = []fieldRow{
 }
 ```
 
-It has three consumers. A test enumerates the exported fields of the model and fails when a field has no row or a row names no field: this is the one place reflection is allowed, to list fields and never to map data (§2). `rules.go` rejects a write to a field the table does not mark updatable. The Markdown table of the resource brief is generated from it, so documentation and code cannot drift.
+The table is an assertion, not executable logic. Mutability is enforced by the shape of the parameter structs: a field that is not updatable has no field in `UpdateParams`, so the illegal write does not compile (§2, types over runtime checks). The "refused" column is a policy record, not a dispatch target; `rules.go` holds the context-dependent rules that types cannot express, not a generic validator walking the table.
+
+The table has two consumers. A bounded CI test enumerates the exported fields of the model and fails when a field has no row or a row names no field, and asserts that the `Mutability` column matches the parameter structs: this is the one place reflection is allowed, to list fields and never to map data (§2). The Markdown table of the resource brief is generated from the rows, so documentation and code cannot drift.
 
 ### 6.3 Data as fields, explicit conversion
 
@@ -718,6 +731,8 @@ or a model changes, which a tag-driven mapper hides. Reflection-based mapping an
 no rules type, no field on `Client`, no framework. Failures are `KindValidation` errors (§7).
 
 The model carries CloudAvenue semantics, not API shapes. Units, naming and flattening are the SDK's decisions.
+A model name follows SDK conventions even when the wire spells it otherwise: the wire's `DISPONIBILITY_CLASS` is `AvailabilityClass` in the model, and the
+mapping lives in `convert.go` only. Neither the upstream API nor the Terraform provider attribute is renamed by this.
 
 ## 7. Errors
 
@@ -779,65 +794,78 @@ matching on backend shapes re-couples the provider to backends. Making `Kind` an
 
 ## 8. Root client
 
-A single concrete `Client` constructs and owns every backend client: authentication per backend, session and token lifecycle, caches, job
-polling and closing. The provider instantiates one object and derives resource clients from it.
+A single concrete `Client` in the `client` package constructs and owns every backend client: authentication per backend, session and token
+lifecycle, caches, job polling and closing. It exposes the backend clients it owns through exported accessors whose return types are
+`internal/`: callable from module packages, unreachable from outside. The provider instantiates one root per organisation and builds domain
+clients from it; the root knows the backends, never the resources.
 
 ```go
-client, err := cloudavenue.NewClient(org, // functional options
-    cloudavenue.WithCredential(u, p),
-    cloudavenue.WithJobTimeout(t),
-    cloudavenue.WithRetry(cloudavenue.RetryPolicy{MaxAttempts: 3}), // zero value means the defaults of §11.1
-    cloudavenue.WithTracerProvider(tp),                             // optional, defaults to the OpenTelemetry global
-    cloudavenue.WithMeterProvider(mp))                              // optional, same
+root, err := client.New(org, // functional options
+    client.WithCredential(u, p),
+    client.WithJobTimeout(t),
+    client.WithRetry(client.RetryPolicy{MaxAttempts: 3}), // zero value means the defaults of §11.1
+    client.WithTracerProvider(tp),                        // optional, defaults to the OpenTelemetry global
+    client.WithMeterProvider(mp))                         // optional, same
 if err != nil {
     return err
 }
-defer client.Close()
-model, err := client.VDC().Read(ctx, vdc.ByName("corp")) // *vdc.Client, narrowed by the provider (§5.1)
+defer root.Close()
+
+vdcClient := vdc.NewClient(root) // concrete *vdc.Client, narrowed by the provider (§5.1)
+model, err := vdcClient.Read(ctx, vdc.ByName("corp"))
 ```
 
-`NewClient` returns `*Client`, a concrete type. It builds the telemetry handle (`internal/telemetry`, §11.3) and `internal/transport` (HTTP, authentication, session, retry) first, then each backend client from them. Each `c.VDC()` call assembles `vdc.Deps` from the owned backend clients and the telemetry handle, and returns `vdc.New(...)`. That call is cheap and performs no I/O. Resource clients receive backend clients and never construct them.
+`client.New` returns `*Client`, a concrete type. It builds the telemetry handle (`internal/telemetry`, §11.3) and `internal/transport` (HTTP, authentication, session, retry) first, then each backend client from them, and starts no I/O beyond authentication. `vdc.NewClient(root)` resolves the backend handles from the root accessors; the call is cheap and performs no I/O. Domain clients receive backend clients and never construct them. A domain client holds the root, not a copy of the session: it is invalid after `root.Close()` and must not outlive the root.
 
 **Options.** `WithCredential`, `WithJobTimeout`, `WithRetry` (§11.1), `WithTracerProvider`, `WithMeterProvider` and `WithLogger` (§11.3). The SDK does not own the providers it is given: `Close` releases the SDK's own resources (sessions, idle connections) and never shuts a provider down.
 
 **No global or init-time registry.** Endpoint definitions are typed package-level values or functions inside each backend package (§9), with no
 `init()` side effect and no global map. *Rationale:* init-order coupling between packages, hidden global state, and endpoints that cannot be
-tested in isolation. Endpoint-code generation is retained and emits those typed values (§9). The OpenTelemetry globals are the one exception, read once by `NewClient` as defaults: an explicit option always wins, so two clients in one process can report to different providers.
+tested in isolation. Where generation is adopted (§9), it emits those typed values. The OpenTelemetry globals are the one exception, read once by `NewClient` as defaults: an explicit option always wins, so two clients in one process can report to different providers.
 
 **Rationale.** Sessions are per backend and interdependent: console resolution, token refresh, a shared session cache and unitary teardown.
 Independent backend clients would duplicate authentication and turn teardown ordering into a consumer problem.
 
 **Rejected:** one client per backend held by the provider (routing knowledge would live in the provider, violating §3); a package-level global
-client (defeats multi-organisation use and test isolation).
+client (defeats multi-organisation use and test isolation); a root facade carrying one accessor per resource (the root would grow a symbol per
+resource forever and would need a `Deps`-style exception to keep domain constructors exported — the comparison is studied in
+`resource-client-composition.md`).
 
 ## 9. Package layout
 
 ```
 cloudavenue-sdk-go-v2/
-├── client.go, options.go        # root package: Client, NewClient, Close
-├── api/<resource>/              # package <resource>: Client, New, model, Ref and params, rules.go, convert.go, ownership.go
-├── internal/backends/vcd/       # package vcd: endpoints, payloads, error table
-├── internal/backends/cerberus/  # package cerberus: endpoint groups (infrapicustomerproxy, iaas, …), payloads, error table
+├── client/                      # package client: root Client — New, Close, backend accessors, options
+├── api/<resource>/              # package <resource>: Client, NewClient(root), model, Ref and params, rules.go, convert.go, ownership.go
+├── internal/backends/vcd/       # package vcd: the client, error table
+│   ├── cloudapi/                # vocabulary: the preferred VMware surface, endpoints and payloads, CloudAPI reference cited per endpoint (§4)
+│   └── legacy/                  # vocabulary: what CloudAPI cannot serve, endpoints and payloads, legacy VCD reference cited per endpoint (§4)
+├── internal/backends/cerberus/  # package cerberus: the client, error table, group dispatch
+│   ├── infrapi/                 # vocabulary: classic endpoints and payloads, hand-written; a generation proposal exists (§9, H5)
+│   └── iaas/                    # vocabulary: flex endpoints and payloads, hand-written; a generation proposal exists (§9, H5)
 ├── internal/transport/          # HTTP, authentication providers, session cache, jobs, retry
 ├── internal/telemetry/          # OpenTelemetry handle: spans and metrics, no-op by default
-├── spec/<backend>/              # pinned upstream OpenAPI documents, the generator's input
+├── internal/apitest/            # the one fake upstream and its live-recorded contract fixtures (§10); fixtures replay from the package's testdata/
+├── spec/<backend>/              # pinned curated copies of the reference documents (§4), the generator config, curation.md
 └── errs/                        # error taxonomy
 ```
 
 Packages are named by domain (`vdc`, `vcd`, `cerberus`), never by layer suffix (`services/`, `models/`, `utils/`). A resource facade package
 that imports the VCD backend does so under an explicit alias, `vcdclient "…/internal/backends/vcd"`, because `vdc` and `vcd` are easily
-confused. Dot-imports are not an alternative. A resource package has no version suffix: the module path already carries the major version, and a second contract version of a resource becomes a sibling package the day two must coexist.
+confused. Dot-imports are not an alternative. A backend's subpackages are vocabulary units, one per endpoint group or document family: an endpoint group is a naming unit for payloads and endpoints, never a client unit (§4) — no group spawns a client, and no layer above the backend package sees a group. Splitting the vocabulary also keeps generated payloads of two documents out of one package, where same-named schemas would collide. A resource package has no version suffix: the module path already carries the major version, and a second contract version of a resource becomes a sibling package the day two must coexist.
 
-**Generated code.** Where an upstream publishes a trustworthy OpenAPI document, payload types are generated from the pinned, curated copy in `spec/<backend>/` into `internal/backends/<backend>/*_gen.go`. Generation is scoped to payload types: endpoint definitions, backend clients and error tables are hand-written for every family, spec-backed or not, so both tracks share one shape. Whether the Cerberus documents are trustworthy enough is hypothesis H5 (§12.5). A pinned copy takes metadata curation only — `operationId`s, schema renames, the generated package name — never a shape change, and every curation edit and every semantic disagreement found against the live API is recorded in `spec/<backend>/curation.md`. The generator and its config are committed next to the document, the config restricts output to the operations the SDK actually calls, and CI fails when regeneration produces a diff. Hand-written code (clients, the error table, the resource facade) never lives in a generated file, and generated types never reach the public surface.
+**Generated code (proposal, not decision).** Generation of payload types from a pinned, curated copy of the upstream document (`spec/<backend>/`, output into the vocabulary package as `*_gen.go`) is a proposal, adopted per family only where the document is well designed: every operation carries an `operationId`, request and success payloads are named components, no schema contradicts itself, and semantic constraints live in the schema rather than in prose. A document meeting this bar makes the generated types a faithful mirror of the wire; a document not meeting it makes generation a liability — the generator reproduces the document's defects as surely as its qualities, and curation of a badly designed document produces a shadow spec that must be hand-maintained beside the upstream. Whether each Cerberus document meets the bar is hypothesis H5 (§12.5). Until a family's document is verified against it, every family is hand-written. If generation is adopted, it stays scoped to payload types: endpoint definitions, backend clients and error tables are hand-written for every family, spec-backed or not, so both tracks share one shape. A pinned copy takes metadata curation only — `operationId`s, schema renames, the generated package name — never a shape change, and every curation edit and every semantic disagreement found against the live API is recorded in `spec/<backend>/curation.md`. The generator and its config are committed next to the document, the config restricts output to the operations the SDK actually calls, and CI fails when regeneration produces a diff. Hand-written code (clients, the error table, the resource facade) never lives in a generated file, and generated types never reach the public surface.
 
 **Responsibilities.**
 
-- The root package constructs backend clients and resource clients and owns lifecycle.
+- The `client/` package constructs the backend clients and owns lifecycle; domain packages construct their clients from it.
 - `api/*` holds the per-resource facade, its model and parameters, merge, dispatch, rules, conversions and ownership table.
-- Each `internal/backends/*` package holds one upstream's endpoint definitions, payload types and status-to-kind error table. Nothing crosses
+- Each `internal/backends/<backend>` package holds the one client for that upstream and its status-to-kind error table; its subpackages hold the
+  vocabulary — endpoint definitions and payload types per group, hand-written by default, generated only where the document passes H5 (§12.5). Nothing crosses
   `internal/backends/*` laterally.
 - Backend clients take and return backend-local types. They never import a resource package, so they never see an exposed model.
 - `internal/transport` owns HTTP, authentication, session, jobs and retry (§11.1). `internal/telemetry` owns the OpenTelemetry handle (§11.3).
+- `internal/apitest` holds the fake upstream behind which the §10 seams run, so the seam is one implementation and not one per resource.
 
 **Rationale.** `internal/` makes the boundary compiler-enforced: provider and third-party code cannot reach backend clients, which voids §3
 otherwise. Colocating payloads, endpoints and the error table per backend means one upstream change lands in one place.
@@ -858,7 +886,7 @@ Per resource, in this order. Each step's artifact is committed before the next s
 3. **Implement the SDK client.** The `api/<resource>` package gains the concrete `Client`, its constructor, the model, `Ref` and parameters, `rules.go`, `convert.go` and `ownership.go`.
    Backend clients gain the missing operations. Errors go through `errs`. Every public operation opens a span (§11.3). Every mutation re-reads (§5.4). *Artifact:* the client, the
    conversions and table-driven tests.
-4. **Integrate into the provider.** Map the Terraform schema to and from the exposed model through `client.<Resource>()`, narrowed to the
+4. **Integrate into the provider.** Map the Terraform schema to and from the exposed model through `<resource>.NewClient(root)`, narrowed to the
    provider's own consumer interfaces. Reduce error handling to `errors.Is` on kinds and `errs.Retryable`. Other resources are untouched.
 
 **Test seam.** Failure-path tests run against a fake HTTP upstream built on `net/http/httptest`, placed behind the real backend clients, so the
@@ -957,12 +985,12 @@ In the implementation this table is generated from `ownership.go` (§6.2). Cerbe
 | ComputeCapacity.CPU.{Used, FrequencyUsed, VCPUFrequency} | Cerberus | Read | Derived, read-only. The frequency fields are classic only: zero on flex | none |
 | ComputeCapacity.Memory.Limit | Cerberus | Read, Create, Update | Updatable on the owner. The unit is GiB, which both groups use | VCD (`ComputeCapacity`). Refused |
 | ComputeCapacity.Memory.Used | Cerberus | Read | Derived, read-only | none |
-| Properties.{ServiceClass, DisponibilityClass} | Cerberus | Read, Create | Immutable after create | none |
+| Properties.{ServiceClass, AvailabilityClass} | Cerberus | Read, Create | Immutable after create | none |
 | Properties.{BillingModel, StorageBillingModel} | Cerberus | Read, Create | Immutable after create. Classic only: empty on flex | none |
 | Properties.Type | Cerberus (the group that served the read) | Read, Create | Immutable after create. The routing attribute (§5.3, §12.4) | none |
 | StorageProfiles | Cerberus | Read, Create, and the four storage profile methods of §12.1 | Updatable on the owner, through those methods only | none |
 | Networks | Cerberus | Read | Read-only | none |
-| NumberOfVMS, NumberOfRunningVMS, NumberOfVAPPS, NumberOfStorageProfiles, NumberOfDisks | VCD | List, Read | Derived, read-only | none |
+| NumberOfVMs, NumberOfRunningVMs, NumberOfVApps, NumberOfStorageProfiles, NumberOfDisks | VCD | List, Read | Derived, read-only | none |
 | Metadata (map) | VCD | Read | Read-only on the SDK side | none |
 
 **Ownership by backend.**
@@ -976,7 +1004,7 @@ flowchart TB
     subgraph M["vdc.VDC"]
         net["Networks"]
         sp["StorageProfiles"]
-        props["Properties: ServiceClass, DisponibilityClass,<br/>BillingModel, StorageBillingModel, Type"]
+        props["Properties: ServiceClass, AvailabilityClass,<br/>BillingModel, StorageBillingModel, Type"]
         cap["ComputeCapacity:<br/>Limit, Used, Frequency"]
         desc["Description"]
         id["ID, Name"]
@@ -1079,7 +1107,7 @@ organisation holding a classic VDC and a flex VDC before the thing it affects is
 | H2 | A `fields` selection on that query returns the metadata entries in the record. The `AdminVdcRecord` schema contains a `Metadata` element, and the query documentation does not state the selection syntax | `Read` is two calls | The VCD client adds `GET /vdc/{id}/metadata`, so `Read` is three calls. Callers see no change |
 | H3 | The `id` of the VCD record, once its URN prefix is removed, equals the UUID both Cerberus groups report (classic `vdc_uuid`, flex `vdcId`) | The VCD record is joined by ID | The VCD client joins by name, which is unique within an organisation, and the model keeps the ID the group reported |
 | H4 | A VDC name is unique across the classic and flex groups, because both provision into the same VCD organisation, which enforces unique VDC names. Checked on a test organisation by creating, in one group, a VDC whose name already exists in the other: it must be refused | `Read` by Name tries the groups in order and the first hit wins. The order of `groups` affects cost only | `Read` by Name queries every group and returns `KindConflict` if more than one answers. `Read` by ID is unaffected. Each Read by Name costs one call per group |
-| H5 | The two Cerberus OpenAPI documents faithfully describe the payloads their endpoints accept and return — types, optionality, enums — once metadata curation (operation IDs, schema renames, package name) is applied. Checked by round-tripping contract fixtures recorded from the live organisation (§10) through the generated types: the fixture bytes must decode with no field lost, and the re-parsed value must re-marshal to a body the endpoint accepts | Payload types of the Cerberus families are generated from the pinned curated copies; hand-written payloads remain only where no document exists | A disagreement found by a fixture is recorded in `spec/<backend>/curation.md`, pinned as an explicit `convert.go` rule when it is upstream intent (the spec's `float32` capacities against the integer model; storage profiles that must marshal to an empty list, never `null`), and reported upstream; a document found systematically unreliable returns its family to hand-written payloads |
+| H5 | The two Cerberus OpenAPI documents faithfully describe the payloads their endpoints accept and return — types, optionality, enums — once metadata curation (operation IDs, schema renames, package name) is applied. Checked by round-tripping contract fixtures recorded from the live organisation (§10) through the generated types: the fixture bytes must decode with no field lost, and the re-parsed value must re-marshal to a body the endpoint accepts | Payload types of the Cerberus families are generated from the pinned curated copies; hand-written payloads remain where the bar is not met | A disagreement found by a fixture is recorded in `spec/<backend>/curation.md`, pinned as an explicit `convert.go` rule when it is upstream intent (the spec's `float32` capacities against the integer model; storage profiles that must marshal to an empty list, never `null`), and reported upstream; a document found systematically unreliable returns its family to hand-written payloads |
 
 ## 13. VDC Group and migration order
 
