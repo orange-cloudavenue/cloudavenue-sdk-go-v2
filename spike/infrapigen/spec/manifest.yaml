@@ -1,0 +1,22 @@
+# Operations the SDK emits endpoint definitions for. Everything an operation
+# definition needs is read from curated.yml by its operationId: the manifest
+# only selects operations, names them in Go, and picks the success code.
+package: infrapi
+docs_base: https://docs.cloudavenue.orange-business.com/api/infrapicustomerproxy
+op_prefix: cerberus/infrapi
+operations:
+  - id: getOrgVdcs
+    go: ListOrgVdcs
+    res_code: "200"
+  - id: createOrgVdc
+    go: CreateOrgVdc
+    res_code: "201"
+  - id: getOrgVdcByName
+    go: GetOrgVdcByName
+    res_code: "200"
+  - id: updateOrgVdc
+    go: UpdateOrgVdc
+    res_code: "201"
+  - id: deleteOrgVdc
+    go: DeleteOrgVdc
+    res_code: "201"

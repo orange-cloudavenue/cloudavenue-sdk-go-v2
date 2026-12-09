@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/oapi-codegen/oapi-codegen/v2.9.0/configuration-schema.json
+package: infrapi
+output: infrapi/types_gen.go
+generate:
+  models: true
+output-options:
+  include-operation-ids:
+    - getOrgVdcs
+    - createOrgVdc
+    - getOrgVdcByName
+    - updateOrgVdc
+    - deleteOrgVdc

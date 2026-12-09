@@ -1,0 +1,2689 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CUSTOMER API",
+    "description": "\n# Cloud Avenue Customer API\n\n## Servers\nFor usage from internet, select \"api1.cloudavenue.orange-business.com\" server.<br/>\nFor usage from internal network, select \"api1.cloudavenue-vdr.intraorange\" server.<br/>\n\n## Authentication\nFirst you need to enter your tenant ID in the field at the top of the page.\n\nFor IaaS offer customers, the tenant ID is the name of your VCD organizatoin (ex: cav00iv00ocb1234567).<br/>\nFor VCOD offer customers, the tenant ID is the name of your VCenter instance (ex: v010m00vprvc01).\n\nYou can then click on the \"Authorize\" button and enter the username (clientId) and the password (clientSecret)\nof a local account with admin privileges in the modal.\n",
+    "version": "1.0.1"
+  },
+  "servers": [
+    { "url": "https://api1.cloudavenue.orange-business.com" },
+    { "url": "https://api1.cloudavenue-vdr.itn.intraorange" }
+  ],
+  "security": [{ "customerToken": [] }],
+  "paths": {
+    "/auth/v1/user/token": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Post Authenticate Customer",
+        "description": "Post authenticate customer.\n\nArgs:\n    client_credentials (UserCredentialsRequest): client credentials\n    grant_type (GrantTypeEnum): grant type\n    scope (str): scope\n    request (Request): request\n\nReturns:\n    CerberusLoginResponse: login response",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthV1Body_post_authenticate_customer_customer_user_token_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "CerberusLoginResponse.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthV1CerberusLoginResponse"
+                }
+              }
+            },
+            "$defs": {
+              "TokenTypeEnum": {
+                "description": "different possible token type.",
+                "enum": ["Bearer"],
+                "title": "TokenTypeEnum",
+                "type": "string"
+              }
+            },
+            "properties": {
+              "access_token": { "title": "Access Token", "type": "string" },
+              "expires_in": { "title": "Expires In", "type": "integer" },
+              "token_type": { "$ref": "#/$defs/TokenTypeEnum" }
+            },
+            "required": ["access_token", "expires_in", "token_type"],
+            "title": "CerberusLoginResponse",
+            "type": "object"
+          },
+          "400": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "401": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthV1HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/v1/infrapi/serviceaccount/token": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "Post Authenticate Infrapi Service Account Customer",
+        "description": "Post authenticate InfrAPI service account for customer.\n\nReturns:\n    CerberusLoginResponse: Infrapi login response",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthV1Body_post_authenticate_infrapi_service_account_customer_customer_infrapi_serviceaccount_token_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "CerberusLoginResponse.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthV1CerberusLoginResponse"
+                }
+              }
+            },
+            "$defs": {
+              "TokenTypeEnum": {
+                "description": "different possible token type.",
+                "enum": ["Bearer"],
+                "title": "TokenTypeEnum",
+                "type": "string"
+              }
+            },
+            "properties": {
+              "access_token": { "title": "Access Token", "type": "string" },
+              "expires_in": { "title": "Expires In", "type": "integer" },
+              "token_type": { "$ref": "#/$defs/TokenTypeEnum" }
+            },
+            "required": ["access_token", "expires_in", "token_type"],
+            "title": "CerberusLoginResponse",
+            "type": "object"
+          },
+          "400": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "401": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthV1HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/v2/tasks/{id}": {
+      "get": {
+        "tags": ["data"],
+        "summary": "Get Workflow Status By Tenant",
+        "description": "Endpoint to get the status of a specific workflow that has been triggered by your organization.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "title": "Id" }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataV2WorkflowStatus"
+                },
+                "examples": {
+                  "Completed workflow": {
+                    "value": { "status": "DONE", "data": { "key": "value" } }
+                  },
+                  "Failed workflow": {
+                    "value": {
+                      "status": "FAILED",
+                      "data": {
+                        "error": {
+                          "error_type": "ObjectNotFoundError",
+                          "error_message": "The object with the following ID was not found: 1"
+                        }
+                      }
+                    }
+                  },
+                  "In progress workflow": {
+                    "value": { "status": "IN_PROGRESS" }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "401": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "403": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "404": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataV2HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data/v2/tasks": {
+      "get": {
+        "tags": ["data"],
+        "summary": "Search Workflows",
+        "description": "Endpoint to retrieve the status of multiple workflows that have been triggered by your organization.\n\nTo have a broader array of examples, see the ones of 'Get Workflow Status' endpoint.",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "$ref": "#/components/schemas/DataV2StatusEnum" },
+                { "type": "null" }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "integer", "minimum": 0 },
+                { "type": "null" }
+              ],
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                { "type": "integer", "exclusiveMinimum": 0 },
+                { "type": "null" }
+              ],
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataV2PaginatedResponse_WorkflowById_",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DataV2WorkflowById"
+                  },
+                  "title": "Response 200 Search Workflows Customer Tasks Get"
+                }
+              }
+            },
+            "headers": {
+              "X-Result-Count": {
+                "description": "Number of results requested",
+                "schema": { "type": "integer" }
+              },
+              "X-Total-Count": {
+                "description": "Total number of results",
+                "schema": { "type": "integer" }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "401": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "403": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataV2HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/documentation/v1/openapi.json": {
+      "get": {
+        "tags": ["documentation"],
+        "summary": "Get Customer Openapi",
+        "description": "Endpoint to retrieve the customer openapi documentation.",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "404": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          }
+        }
+      }
+    },
+    "/iaas/v1/vdc": {
+      "get": {
+        "tags": ["iaas"],
+        "summary": "Search Vdc Flex",
+        "description": "Endpoint to search vdc on your organization.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000,
+              "minimum": 1,
+              "description": "Maximum number of vdcs to return",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Maximum number of vdcs to return"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "Number of vdcs to skip",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Number of vdcs to skip"
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IaasV1PaginatedResponse_ReadVdcFlexTmfService_",
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/IaasV1ReadVdcFlexTmfService"
+                  },
+                  "title": "Response 200 Search Vdc Flex Customer Vdc Get"
+                }
+              }
+            },
+            "headers": {
+              "X-Result-Count": {
+                "description": "Number of results requested",
+                "schema": { "type": "integer" }
+              },
+              "X-Total-Count": {
+                "description": "Total number of results",
+                "schema": { "type": "integer" }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "401": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "403": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IaasV1HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["iaas"],
+        "summary": "Create Vdc Flex",
+        "description": "Endpoint to create a flex VDC on your organization.\n\nIf VCPU or MEMORY characteristics are set to 0, this means that allocation of these parameters\nare unlimited.\nIf the DISPONIBILITY_CLASS characteristic is set to ONE_ROOM, you must provide the VDC_LOCATION place.",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IaasV1CreateVdcFlexTmfService"
+              },
+              "examples": {
+                "Mono Room Flex Vdc with limited vcpu and memory": {
+                  "value": {
+                    "name": "Mono Room VDC",
+                    "description": "Mono Room VDC with limited VCPU and memory",
+                    "serviceCharacteristic": [
+                      { "name": "DISPONIBILITY_CLASS", "value": "ONE_ROOM" },
+                      { "name": "SERVICE_CLASS", "value": "ECO_STD" },
+                      {
+                        "name": "V_CPU",
+                        "value": { "quantity": 8, "type": "LIMIT" }
+                      },
+                      {
+                        "name": "MEMORY",
+                        "value": {
+                          "quantity": 32,
+                          "type": "LIMIT",
+                          "unit": "GiB"
+                        }
+                      },
+                      {
+                        "name": "STORAGES",
+                        "value": [
+                          {
+                            "type": "silver_vsan_r5",
+                            "limit": 10,
+                            "unit": "GiB"
+                          },
+                          {
+                            "type": "silver_vsan_r6",
+                            "limit": 10,
+                            "unit": "GiB"
+                          },
+                          {
+                            "type": "gold_vsan_r5",
+                            "limit": 10,
+                            "unit": "GiB"
+                          },
+                          {
+                            "type": "gold_vsan_r6",
+                            "limit": 10,
+                            "unit": "GiB"
+                          },
+                          { "type": "p3k_vsan_r6", "limit": 10, "unit": "GiB" },
+                          { "type": "p7k_vsan_r6", "limit": 10, "unit": "GiB" }
+                        ]
+                      }
+                    ],
+                    "place": [{ "role": "VDC_LOCATION", "id": "VDR" }],
+                    "relatedParty": [
+                      { "role": "TENANT", "id": "cav01iv01ocb0000000" }
+                    ]
+                  }
+                },
+                "Dual Site Flex Vdc with unlimited vcpu and memory": {
+                  "value": {
+                    "name": "Dual Site VDC",
+                    "description": "Dual Site VDC with unlimited VCPU and memory",
+                    "serviceCharacteristic": [
+                      { "name": "DISPONIBILITY_CLASS", "value": "DUAL_SITE" },
+                      { "name": "SERVICE_CLASS", "value": "ECO_STD" },
+                      {
+                        "name": "V_CPU",
+                        "value": { "quantity": 0, "type": "LIMIT" }
+                      },
+                      {
+                        "name": "MEMORY",
+                        "value": {
+                          "quantity": 0,
+                          "type": "LIMIT",
+                          "unit": "GiB"
+                        }
+                      },
+                      {
+                        "name": "STORAGES",
+                        "value": [
+                          {
+                            "type": "silver_vsan_mr0",
+                            "limit": 10,
+                            "unit": "GiB"
+                          },
+                          {
+                            "type": "silver_vsan_mr5",
+                            "limit": 10,
+                            "unit": "GiB"
+                          },
+                          {
+                            "type": "gold_vsan_mr0",
+                            "limit": 10,
+                            "unit": "GiB"
+                          },
+                          {
+                            "type": "gold_vsan_mr5",
+                            "limit": 10,
+                            "unit": "GiB"
+                          },
+                          {
+                            "type": "p3k_vsan_mr5",
+                            "limit": 10,
+                            "unit": "GiB"
+                          },
+                          {
+                            "type": "p7k_vsan_mr5",
+                            "limit": 10,
+                            "unit": "GiB"
+                          },
+                          { "type": "p7k_vsan_mr1", "limit": 10, "unit": "GiB" }
+                        ]
+                      }
+                    ],
+                    "relatedParty": [
+                      { "role": "TENANT", "id": "cav01iv01ocb0000000" }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "400": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "401": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "403": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IaasV1HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/iaas/v1/vdc/{vdcId}": {
+      "get": {
+        "tags": ["iaas"],
+        "summary": "Get Read Vdc",
+        "description": "Endpoint to get a specific VDC on your organization.",
+        "parameters": [
+          {
+            "name": "vdcId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "title": "Vdcid" }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IaasV1ReadVdcFlexTmfService"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "401": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "403": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "404": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IaasV1HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["iaas"],
+        "summary": "Delete Vdc Flex",
+        "description": "Endpoint to delete a VDC on your organization.",
+        "parameters": [
+          {
+            "name": "vdcId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "title": "Vdcid" }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "400": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "401": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "403": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IaasV1HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": ["iaas"],
+        "summary": "Update Vdc Flex",
+        "description": "Endpoint to update a VDC on your organization.",
+        "parameters": [
+          {
+            "name": "vdcId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "title": "Vdcid" }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IaasV1UpdateVdcFlexTmfService"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": { "application/json": { "schema": {} } }
+          },
+          "400": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "401": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "403": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IaasV1HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/objectstorage/v1/party/organization": {
+      "post": {
+        "tags": ["object-storage"],
+        "summary": "Create Organization",
+        "description": "Endpoint to create an organization.\n\nAccess key will not be available afterwards, please save it in a safe place.",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ObjectStorageV1CreateOrganizationTmfOrganization"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectStorageV1ReadOrganizationWithAccessKeyTmfOrganization"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "401": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "403": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "409": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectStorageV1HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/objectstorage/v1/party/organization/accesskey": {
+      "post": {
+        "tags": ["object-storage"],
+        "summary": "Post Organization Access Key",
+        "description": "Endpoint to create an access key and associated secret for an organization.\n\nAccess key will not be available afterwards, please save it in a safe place.",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectStorageV1ReadOrganizationWithAccessKeyTmfOrganization"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "401": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "403": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "404": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectStorageV1HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/objectstorage/v1/party/organization/accesskey/{accessKeyId}": {
+      "post": {
+        "tags": ["object-storage"],
+        "summary": "Reset Organization Access Key",
+        "description": "Endpoint to reset an organization's access key/secret pair given the acces key id.",
+        "parameters": [
+          {
+            "name": "accessKeyId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "title": "Accesskeyid" }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectStorageV1ReadOrganizationWithAccessKeyTmfOrganization"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "401": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "403": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "404": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectStorageV1HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/party/v1/organization/me": {
+      "get": {
+        "tags": ["party"],
+        "summary": "Read Organization",
+        "description": "Endpoint to retrieve the information on the user organization.",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [{ "type": "string" }, { "type": "null" }],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartyV1ReadOrganizationTmfOrganization"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "401": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "403": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "404": {
+            "description": "Error response model.\n\nFor more information see: https://developer.orange.com/common-errors\nCommon codes and messages: https://developer.orange.com/common-errors",
+            "properties": {
+              "code": { "title": "Code", "type": "integer" },
+              "message": { "title": "Message", "type": "string" },
+              "description": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }],
+                "title": "Description"
+              }
+            },
+            "required": ["code", "message"],
+            "title": "ErrorResponse",
+            "type": "object"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartyV1HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "examples": {},
+    "schemas": {
+      "AuthV1TokenTypeEnum": {
+        "type": "string",
+        "enum": ["Bearer"],
+        "title": "TokenTypeEnum",
+        "description": "different possible token type."
+      },
+      "AuthV1Body_post_authenticate_infrapi_service_account_customer_customer_infrapi_serviceaccount_token_post": {
+        "properties": {
+          "client_id": { "type": "string", "title": "Client Id" },
+          "grant_type": { "$ref": "#/components/schemas/AuthV1GrantTypeEnum" },
+          "client_secret": {
+            "type": "string",
+            "format": "password",
+            "title": "Client Secret",
+            "writeOnly": true
+          }
+        },
+        "type": "object",
+        "required": ["client_id", "grant_type", "client_secret"],
+        "title": "Body_post_authenticate_infrapi_service_account_customer_customer_infrapi_serviceaccount_token_post"
+      },
+      "AuthV1GrantTypeEnum": {
+        "type": "string",
+        "enum": ["client_credentials"],
+        "title": "GrantTypeEnum",
+        "description": "different possible grant type."
+      },
+      "AuthV1HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": { "$ref": "#/components/schemas/AuthV1ValidationError" },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "AuthV1CerberusLoginResponse": {
+        "properties": {
+          "access_token": { "type": "string", "title": "Access Token" },
+          "expires_in": { "type": "integer", "title": "Expires In" },
+          "token_type": { "$ref": "#/components/schemas/AuthV1TokenTypeEnum" }
+        },
+        "type": "object",
+        "required": ["access_token", "expires_in", "token_type"],
+        "title": "CerberusLoginResponse",
+        "description": "CerberusLoginResponse."
+      },
+      "AuthV1Body_post_authenticate_customer_customer_user_token_post": {
+        "properties": {
+          "grant_type": { "$ref": "#/components/schemas/AuthV1GrantTypeEnum" },
+          "scope": { "type": "string", "title": "Scope" },
+          "client_id": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Client Id"
+          },
+          "client_secret": {
+            "anyOf": [
+              { "type": "string", "format": "password", "writeOnly": true },
+              { "type": "null" }
+            ],
+            "title": "Client Secret"
+          }
+        },
+        "type": "object",
+        "required": ["grant_type", "scope"],
+        "title": "Body_post_authenticate_customer_customer_user_token_post"
+      },
+      "AuthV1ValidationError": {
+        "properties": {
+          "loc": {
+            "items": { "anyOf": [{ "type": "string" }, { "type": "integer" }] },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": { "type": "string", "title": "Message" },
+          "type": { "type": "string", "title": "Error Type" },
+          "input": { "title": "Input" },
+          "ctx": { "type": "object", "title": "Context" }
+        },
+        "type": "object",
+        "required": ["loc", "msg", "type"],
+        "title": "ValidationError"
+      },
+      "DataV2ValidationError": {
+        "properties": {
+          "loc": {
+            "items": { "anyOf": [{ "type": "string" }, { "type": "integer" }] },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": { "type": "string", "title": "Message" },
+          "type": { "type": "string", "title": "Error Type" },
+          "input": { "title": "Input" },
+          "ctx": { "type": "object", "title": "Context" }
+        },
+        "type": "object",
+        "required": ["loc", "msg", "type"],
+        "title": "ValidationError"
+      },
+      "DataV2WorkflowById": {
+        "properties": {
+          "workflowId": { "type": "string", "title": "Workflowid" },
+          "relatedStatus": {
+            "$ref": "#/components/schemas/DataV2WorkflowStatus"
+          }
+        },
+        "type": "object",
+        "required": ["workflowId", "relatedStatus"],
+        "title": "WorkflowById",
+        "description": "WorkflowById model.",
+        "examples": [
+          {
+            "related_status": { "data": { "key": "value" }, "status": "DONE" },
+            "workflow_id": "aaaaaaaa-1111-2222-3333-bbbbbbbb"
+          },
+          {
+            "related_status": {
+              "data": {
+                "error": {
+                  "error_message": "The object with the following ID was not found: 1",
+                  "error_type": "ObjectNotFoundError"
+                }
+              },
+              "status": "FAILED"
+            },
+            "workflow_id": "aaaaaaaa-1111-2222-3333-bbbbbbbb"
+          },
+          {
+            "related_status": { "status": "IN_PROGRESS" },
+            "workflow_id": "aaaaaaaa-1111-2222-3333-bbbbbbbb"
+          }
+        ]
+      },
+      "DataV2StatusEnum": {
+        "type": "string",
+        "enum": [
+          "DONE",
+          "IN_PROGRESS",
+          "FAILED",
+          "CANCELED",
+          "TERMINATED",
+          "CONTINUED_AS_NEW",
+          "TIMED_OUT"
+        ],
+        "title": "StatusEnum",
+        "description": "Status Enum."
+      },
+      "DataV2PaginatedResponse_WorkflowById_": {
+        "properties": {
+          "resultCount": { "type": "integer", "title": "Resultcount" },
+          "totalCount": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Totalcount"
+          },
+          "data": {
+            "items": { "$ref": "#/components/schemas/DataV2WorkflowById" },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": ["resultCount", "data"],
+        "title": "PaginatedResponse[WorkflowById]"
+      },
+      "DataV2WorkflowStatus": {
+        "anyOf": [
+          { "$ref": "#/components/schemas/DataV2WorkflowStatusCompleted" },
+          { "$ref": "#/components/schemas/DataV2WorkflowStatusFailure" },
+          { "$ref": "#/components/schemas/DataV2WorkflowStatusOnly" }
+        ]
+      },
+      "DataV2WorkflowStatusFailure": {
+        "properties": {
+          "status": { "$ref": "#/components/schemas/DataV2StatusEnum" },
+          "error": { "$ref": "#/components/schemas/DataV2WorkflowError" }
+        },
+        "type": "object",
+        "required": ["status", "error"],
+        "title": "WorkflowStatusFailure",
+        "description": "WorkflowStatusFailure model."
+      },
+      "DataV2UserTypeEnum": {
+        "type": "string",
+        "enum": ["CUSTOMER", "PROVIDER"],
+        "title": "UserTypeEnum",
+        "description": "User Type enum."
+      },
+      "DataV2WorkflowError": {
+        "properties": {
+          "errorType": { "type": "string", "title": "Errortype" },
+          "errorMessage": { "type": "string", "title": "Errormessage" }
+        },
+        "type": "object",
+        "required": ["errorType", "errorMessage"],
+        "title": "WorkflowError",
+        "description": "WorkflowError model."
+      },
+      "DataV2WorkflowStatusCompleted": {
+        "properties": {
+          "status": { "$ref": "#/components/schemas/DataV2StatusEnum" },
+          "data": { "title": "Data" }
+        },
+        "type": "object",
+        "required": ["status", "data"],
+        "title": "WorkflowStatusCompleted",
+        "description": "WorkflowStatusCompleted model."
+      },
+      "DataV2HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": { "$ref": "#/components/schemas/DataV2ValidationError" },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "DataV2WorkflowStatusOnly": {
+        "properties": {
+          "status": { "$ref": "#/components/schemas/DataV2StatusEnum" }
+        },
+        "type": "object",
+        "required": ["status"],
+        "title": "WorkflowStatusOnly",
+        "description": "Simple description of a status without bounded information."
+      },
+      "IaasV1HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": { "$ref": "#/components/schemas/IaasV1ValidationError" },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IaasV1RelatedPlaceRefOrValue": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "description": "Unique identifier of the place"
+          },
+          "href": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Href",
+            "description": "Unique reference of the place"
+          },
+          "name": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Name",
+            "description": "A user-friendly name for the place, such as [Paris Store], [London Store], [Main Home]"
+          },
+          "role": { "type": "string", "title": "Role" }
+        },
+        "type": "object",
+        "required": ["id", "role"],
+        "title": "RelatedPlaceRefOrValue",
+        "description": "RelatedPlaceRefOrValue.\n\nRelated Entity reference. A related place defines a place described by reference or by value linked to a specific\nentity.\nThe polymorphic attributes @type, @schemaLocation & @referredType are related to the place entity and not the\nRelatedPlaceRefOrValue class itself."
+      },
+      "IaasV1UpdateVdcFlexTmfService": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "title": "name",
+                "description": "- Must match regex: ^[a-zA-Z0-9_-]{2,27}"
+              },
+              { "type": "null" }
+            ],
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "title": "Description"
+          },
+          "serviceCharacteristic": {
+            "items": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match V_CPU"
+                    },
+                    "value": {
+                      "properties": {
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 0.0,
+                          "title": "Quantity"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": ["LIMIT"],
+                          "title": "QuantityEnum",
+                          "description": "QuantityEnum."
+                        }
+                      },
+                      "type": "object",
+                      "required": ["quantity", "type"],
+                      "title": "Quantity",
+                      "description": "Quantity model."
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "V_CPU",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 0\n- Maximum occurrences must be at most 1\n"
+                },
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match MEMORY"
+                    },
+                    "value": {
+                      "properties": {
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 0.0,
+                          "title": "Quantity"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": ["LIMIT"],
+                          "title": "QuantityEnum",
+                          "description": "QuantityEnum."
+                        },
+                        "unit": {
+                          "type": "string",
+                          "enum": ["GiB"],
+                          "title": "UnitEnum",
+                          "description": "UnitEnum."
+                        }
+                      },
+                      "type": "object",
+                      "required": ["quantity", "type", "unit"],
+                      "title": "QuantityUnit",
+                      "description": "QuantityUnit model."
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "MEMORY",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 0\n- Maximum occurrences must be at most 1\n"
+                },
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match STORAGES"
+                    },
+                    "value": {
+                      "items": {
+                        "properties": {
+                          "type": { "type": "string", "title": "Type" },
+                          "limit": { "type": "integer", "title": "Limit" },
+                          "unit": {
+                            "type": "string",
+                            "enum": ["GiB"],
+                            "title": "UnitEnum",
+                            "description": "UnitEnum."
+                          }
+                        },
+                        "type": "object",
+                        "required": ["type", "limit", "unit"],
+                        "title": "RequestedStorage",
+                        "description": "Vdc Storage model."
+                      },
+                      "type": "array",
+                      "minItems": 1,
+                      "title": "Value"
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "STORAGES",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 0\n- Maximum occurrences must be at most 1\n"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Characteristic"
+          }
+        },
+        "type": "object",
+        "title": "UpdateVdcFlexTmfService",
+        "description": "UpdateVdcFlexTmfService Service.",
+        "examples": [
+          {
+            "description": "Mono Room VDC with limited VCPU and memory",
+            "name": "Mono Room VDC",
+            "serviceCharacteristic": [
+              { "name": "V_CPU", "value": { "quantity": 8, "type": "LIMIT" } },
+              {
+                "name": "MEMORY",
+                "value": { "quantity": 32, "type": "LIMIT", "unit": "GiB" }
+              },
+              {
+                "name": "STORAGES",
+                "value": [
+                  { "limit": 10, "type": "silver_vsan_r5", "unit": "GiB" },
+                  { "limit": 10, "type": "silver_vsan_r6", "unit": "GiB" },
+                  { "limit": 10, "type": "gold_vsan_r5", "unit": "GiB" },
+                  { "limit": 10, "type": "gold_vsan_r6", "unit": "GiB" },
+                  { "limit": 10, "type": "p3k_vsan_r6", "unit": "GiB" },
+                  { "limit": 10, "type": "p7k_vsan_r6", "unit": "GiB" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "IaasV1CreateVdcFlexTmfService": {
+        "properties": {
+          "@type": {
+            "type": "string",
+            "title": "tmf_type",
+            "description": "- The value must be one of: VDC_FLEX",
+            "default": "VDCFlexCustomer"
+          },
+          "@baseType": {
+            "type": "string",
+            "title": "@Basetype",
+            "default": "Service"
+          },
+          "name": {
+            "type": "string",
+            "title": "name",
+            "description": "- Must match regex: ^[a-zA-Z0-9_-]{2,27}"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "serviceCharacteristic": {
+            "items": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match DISPONIBILITY_CLASS"
+                    },
+                    "value": {
+                      "type": "string",
+                      "enum": ["ONE_ROOM", "DUAL_SITE"],
+                      "title": "VdcFlexDisponibilityClassEnum",
+                      "description": "Disponibility class enum."
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "DISPONIBILITY_CLASS",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 1\n- Maximum occurrences must be at most 1\n"
+                },
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match SERVICE_CLASS"
+                    },
+                    "value": {
+                      "type": "string",
+                      "enum": ["ECO_STD", "HPC"],
+                      "title": "VdcFlexServiceClassEnum",
+                      "description": "Service class enum."
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "SERVICE_CLASS",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 1\n- Maximum occurrences must be at most 1\n"
+                },
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match STORAGES"
+                    },
+                    "value": {
+                      "items": {
+                        "properties": {
+                          "type": { "type": "string", "title": "Type" },
+                          "limit": { "type": "integer", "title": "Limit" },
+                          "unit": {
+                            "type": "string",
+                            "enum": ["GiB"],
+                            "title": "UnitEnum",
+                            "description": "UnitEnum."
+                          }
+                        },
+                        "type": "object",
+                        "required": ["type", "limit", "unit"],
+                        "title": "RequestedStorage",
+                        "description": "Vdc Storage model."
+                      },
+                      "type": "array",
+                      "minItems": 1,
+                      "title": "Value"
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "STORAGES",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 1\n- Maximum occurrences must be at most 1\n"
+                },
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match V_CPU"
+                    },
+                    "value": {
+                      "properties": {
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 0.0,
+                          "title": "Quantity"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": ["LIMIT"],
+                          "title": "QuantityEnum",
+                          "description": "QuantityEnum."
+                        }
+                      },
+                      "type": "object",
+                      "required": ["quantity", "type"],
+                      "title": "Quantity",
+                      "description": "Quantity model."
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "V_CPU",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 0\n- Maximum occurrences must be at most 1\n"
+                },
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match MEMORY"
+                    },
+                    "value": {
+                      "properties": {
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 0.0,
+                          "title": "Quantity"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": ["LIMIT"],
+                          "title": "QuantityEnum",
+                          "description": "QuantityEnum."
+                        },
+                        "unit": {
+                          "type": "string",
+                          "enum": ["GiB"],
+                          "title": "UnitEnum",
+                          "description": "UnitEnum."
+                        }
+                      },
+                      "type": "object",
+                      "required": ["quantity", "type", "unit"],
+                      "title": "QuantityUnit",
+                      "description": "QuantityUnit model."
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "MEMORY",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 0\n- Maximum occurrences must be at most 1\n"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Characteristic"
+          },
+          "place": {
+            "items": {
+              "$ref": "#/components/schemas/IaasV1RelatedPlaceRefOrValue"
+            },
+            "type": "array",
+            "title": "Place"
+          }
+        },
+        "type": "object",
+        "required": ["name", "serviceCharacteristic"],
+        "title": "CreateVdcFlexTmfService",
+        "description": "CreateVdcFlexTmfService Service."
+      },
+      "IaasV1PaginatedResponse_ReadVdcFlexTmfService_": {
+        "properties": {
+          "resultCount": { "type": "integer", "title": "Resultcount" },
+          "totalCount": {
+            "anyOf": [{ "type": "integer" }, { "type": "null" }],
+            "title": "Totalcount"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/IaasV1ReadVdcFlexTmfService"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": ["resultCount", "data"],
+        "title": "PaginatedResponse[ReadVdcFlexTmfService]"
+      },
+      "IaasV1UserTypeEnum": {
+        "type": "string",
+        "enum": ["CUSTOMER", "PROVIDER"],
+        "title": "UserTypeEnum",
+        "description": "User Type enum."
+      },
+      "IaasV1ReadVdcFlexTmfService": {
+        "properties": {
+          "@type": {
+            "type": "string",
+            "title": "tmf_type",
+            "description": "- The value must be one of: VDC_FLEX",
+            "default": "VDCFlexCustomer"
+          },
+          "@baseType": {
+            "type": "string",
+            "title": "@Basetype",
+            "default": "Service"
+          },
+          "name": {
+            "type": "string",
+            "title": "name",
+            "description": "- Must match regex: ^[a-zA-Z0-9_-]{2,27}"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "serviceCharacteristic": {
+            "items": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match DISPONIBILITY_CLASS"
+                    },
+                    "value": {
+                      "type": "string",
+                      "enum": ["ONE_ROOM", "DUAL_SITE"],
+                      "title": "VdcFlexDisponibilityClassEnum",
+                      "description": "Disponibility class enum."
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "DISPONIBILITY_CLASS",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 1\n- Maximum occurrences must be at most 1\n"
+                },
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match SERVICE_CLASS"
+                    },
+                    "value": {
+                      "type": "string",
+                      "enum": ["ECO_STD", "HPC"],
+                      "title": "VdcFlexServiceClassEnum",
+                      "description": "Service class enum."
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "SERVICE_CLASS",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 1\n- Maximum occurrences must be at most 1\n"
+                },
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match STORAGES"
+                    },
+                    "value": {
+                      "items": {
+                        "properties": {
+                          "type": { "type": "string", "title": "Type" },
+                          "limit": { "type": "integer", "title": "Limit" },
+                          "unit": {
+                            "type": "string",
+                            "enum": ["GiB"],
+                            "title": "UnitEnum",
+                            "description": "UnitEnum."
+                          }
+                        },
+                        "type": "object",
+                        "required": ["type", "limit", "unit"],
+                        "title": "RequestedStorage",
+                        "description": "Vdc Storage model."
+                      },
+                      "type": "array",
+                      "minItems": 1,
+                      "title": "Value"
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "STORAGES",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 1\n- Maximum occurrences must be at most 1\n"
+                },
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match V_CPU"
+                    },
+                    "value": {
+                      "properties": {
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 0.0,
+                          "title": "Quantity"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": ["LIMIT"],
+                          "title": "QuantityEnum",
+                          "description": "QuantityEnum."
+                        }
+                      },
+                      "type": "object",
+                      "required": ["quantity", "type"],
+                      "title": "Quantity",
+                      "description": "Quantity model."
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "V_CPU",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 0\n- Maximum occurrences must be at most 1\n"
+                },
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match MEMORY"
+                    },
+                    "value": {
+                      "properties": {
+                        "quantity": {
+                          "type": "integer",
+                          "minimum": 0.0,
+                          "title": "Quantity"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": ["LIMIT"],
+                          "title": "QuantityEnum",
+                          "description": "QuantityEnum."
+                        },
+                        "unit": {
+                          "type": "string",
+                          "enum": ["GiB"],
+                          "title": "UnitEnum",
+                          "description": "UnitEnum."
+                        }
+                      },
+                      "type": "object",
+                      "required": ["quantity", "type", "unit"],
+                      "title": "QuantityUnit",
+                      "description": "QuantityUnit model."
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "MEMORY",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 0\n- Maximum occurrences must be at most 1\n"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Characteristic"
+          },
+          "place": {
+            "items": {
+              "$ref": "#/components/schemas/IaasV1RelatedPlaceRefOrValue"
+            },
+            "type": "array",
+            "title": "Place"
+          },
+          "id": {
+            "type": "string",
+            "title": "id",
+            "description": "- The value cannot be empty"
+          }
+        },
+        "type": "object",
+        "required": ["name", "serviceCharacteristic", "id"],
+        "title": "ReadVdcFlexTmfService",
+        "description": "ReadVdcFlexTmfService Service.",
+        "examples": [
+          {
+            "description": "Mono Room VDC with limited VCPU and memory",
+            "id": "urn:vcloud:vdc:aaaaaaaa-1111-2222-3333-bbbbbbbb",
+            "name": "Mono Room VDC",
+            "place": [{ "id": "VDR", "role": "VDC_LOCATION" }],
+            "serviceCharacteristic": [
+              { "name": "DISPONIBILITY_CLASS", "value": "ONE_ROOM" },
+              { "name": "SERVICE_CLASS", "value": "ECO_STD" },
+              { "name": "V_CPU", "value": { "quantity": 8, "type": "LIMIT" } },
+              {
+                "name": "MEMORY",
+                "value": { "quantity": 32, "type": "LIMIT", "unit": "GiB" }
+              },
+              {
+                "name": "STORAGES",
+                "value": [
+                  { "limit": 10, "type": "silver_vsan_r5", "unit": "GiB" },
+                  { "limit": 10, "type": "silver_vsan_r6", "unit": "GiB" },
+                  { "limit": 10, "type": "gold_vsan_r5", "unit": "GiB" },
+                  { "limit": 10, "type": "gold_vsan_r6", "unit": "GiB" },
+                  { "limit": 10, "type": "p3k_vsan_r6", "unit": "GiB" },
+                  { "limit": 10, "type": "p7k_vsan_r6", "unit": "GiB" }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "IaasV1ValidationError": {
+        "properties": {
+          "loc": {
+            "items": { "anyOf": [{ "type": "string" }, { "type": "integer" }] },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": { "type": "string", "title": "Message" },
+          "type": { "type": "string", "title": "Error Type" },
+          "input": { "title": "Input" },
+          "ctx": { "type": "object", "title": "Context" }
+        },
+        "type": "object",
+        "required": ["loc", "msg", "type"],
+        "title": "ValidationError"
+      },
+      "ObjectStorageV1HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectStorageV1ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ObjectStorageV1ReadOrganizationWithAccessKeyTmfOrganization": {
+        "properties": {
+          "@type": {
+            "type": "string",
+            "title": "tmf_type",
+            "description": "- The value must be one of: ORGANIZATION",
+            "default": "ObjectStorageOrganization"
+          },
+          "@baseType": {
+            "type": "string",
+            "title": "@Basetype",
+            "default": "Organization"
+          },
+          "id": {
+            "type": "string",
+            "title": "id",
+            "description": "- The value cannot be empty"
+          },
+          "name": {
+            "type": "string",
+            "title": "name",
+            "description": "- The value cannot be empty"
+          },
+          "partyCharacteristic": {
+            "items": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match S3_ENDPOINT"
+                    },
+                    "value": {
+                      "type": "string",
+                      "title": "value",
+                      "description": "- The value cannot be empty"
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "S3_ENDPOINT",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 1\n- Maximum occurrences must be at most 1\n"
+                },
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match SITE"
+                    },
+                    "value": {
+                      "type": "string",
+                      "title": "value",
+                      "description": "- The value cannot be empty"
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "SITE",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 1\n- Maximum occurrences must be at most 1\n"
+                },
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match ACCESS_KEY_ID"
+                    },
+                    "value": {
+                      "type": "string",
+                      "title": "value",
+                      "description": "- The value cannot be empty"
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "ACCESS_KEY_ID",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 1\n- Maximum occurrences must be at most 1\n"
+                },
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match ACCESS_KEY_SECRET"
+                    },
+                    "value": {
+                      "type": "string",
+                      "title": "value",
+                      "description": "- The value cannot be empty"
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "ACCESS_KEY_SECRET",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 1\n- Maximum occurrences must be at most 1\n"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Characteristic"
+          }
+        },
+        "type": "object",
+        "required": ["id", "name", "partyCharacteristic"],
+        "title": "ReadOrganizationWithAccessKeyTmfOrganization",
+        "description": "ReadOrganizationWithAccessKeyTmfOrganization.",
+        "examples": [
+          {
+            "@baseType": "Organization",
+            "@type": "ObjectStorageOrganization",
+            "id": "111111111111",
+            "name": "cav01iv01ocb8888888",
+            "partyCharacteristic": [
+              {
+                "name": "S3_ENDPOINT",
+                "value": "https://s3-region01.cloudavenue.orange-business.com:443"
+              },
+              { "name": "SITE", "value": "VDR" },
+              { "name": "ACCESS_KEY_ID", "value": "ABCD1234EFGH1234ABCD" },
+              { "name": "ACCESS_KEY_SECRET", "value": "SuperStrongPassword" }
+            ]
+          }
+        ]
+      },
+      "ObjectStorageV1UserTypeEnum": {
+        "type": "string",
+        "enum": ["CUSTOMER", "PROVIDER"],
+        "title": "UserTypeEnum",
+        "description": "User Type enum."
+      },
+      "ObjectStorageV1CreateOrganizationTmfOrganization": {
+        "properties": {
+          "@type": {
+            "type": "string",
+            "title": "tmf_type",
+            "description": "- The value must be one of: ORGANIZATION",
+            "default": "ObjectStorageOrganization"
+          },
+          "@baseType": {
+            "type": "string",
+            "title": "@Basetype",
+            "default": "Organization"
+          },
+          "contactMedium": {
+            "items": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "type": { "type": "string", "title": "Type" },
+                    "emailAddress": {
+                      "type": "string",
+                      "title": "email_address",
+                      "description": "- The value must be a valid email address"
+                    }
+                  },
+                  "type": "object",
+                  "required": ["type", "emailAddress"],
+                  "title": "EMAIL",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 1\n- Maximum occurrences must be at most 1\n"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "ContactMedium"
+          }
+        },
+        "type": "object",
+        "required": ["contactMedium"],
+        "title": "CreateOrganizationTmfOrganization",
+        "description": "CreateOrganizationTmfOrganization.",
+        "examples": [
+          {
+            "contactMedium": [
+              { "emailAddress": "name@example.com", "type": "EMAIL" }
+            ]
+          }
+        ]
+      },
+      "ObjectStorageV1ValidationError": {
+        "properties": {
+          "loc": {
+            "items": { "anyOf": [{ "type": "string" }, { "type": "integer" }] },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": { "type": "string", "title": "Message" },
+          "type": { "type": "string", "title": "Error Type" },
+          "input": { "title": "Input" },
+          "ctx": { "type": "object", "title": "Context" }
+        },
+        "type": "object",
+        "required": ["loc", "msg", "type"],
+        "title": "ValidationError"
+      },
+      "PartyV1UserTypeEnum": {
+        "type": "string",
+        "enum": ["CUSTOMER", "PROVIDER"],
+        "title": "UserTypeEnum",
+        "description": "User Type enum."
+      },
+      "PartyV1HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": { "$ref": "#/components/schemas/PartyV1ValidationError" },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "PartyV1ReadOrganizationTmfOrganization": {
+        "properties": {
+          "@type": {
+            "type": "string",
+            "title": "tmf_type",
+            "description": "- The value must be one of: CAV_TENANT",
+            "default": "CAV_TENANT"
+          },
+          "@baseType": {
+            "type": "string",
+            "title": "@Basetype",
+            "default": "Organization"
+          },
+          "externalReference": {
+            "items": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "title": "id",
+                      "description": "- The value cannot be empty\n- The value must be a valid BSS ID"
+                    },
+                    "externalIdentifierType": {
+                      "type": "string",
+                      "title": "external_identifier_type",
+                      "description": "- The value must match BSS_ID"
+                    }
+                  },
+                  "type": "object",
+                  "required": ["id", "externalIdentifierType"],
+                  "title": "BSS_ID",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 1\n- Maximum occurrences must be at most 1\n"
+                },
+                {
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "title": "id",
+                      "description": "- The value cannot be empty\n- The value must follow naming convention: OrganizationName"
+                    },
+                    "externalIdentifierType": {
+                      "type": "string",
+                      "title": "external_identifier_type",
+                      "description": "- The value must match VCD"
+                    }
+                  },
+                  "type": "object",
+                  "required": ["id", "externalIdentifierType"],
+                  "title": "VCD",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 1\n- Maximum occurrences must be at most 1\n"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "ExternalIdentifier"
+          },
+          "partyCharacteristic": {
+            "items": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "title": "name",
+                      "description": "- The value must match WORKLOAD_DOMAIN_ID"
+                    },
+                    "value": {
+                      "type": "string",
+                      "title": "value",
+                      "description": "- The value cannot be empty\n- The value must follow naming convention: WorkloadDomainId"
+                    }
+                  },
+                  "type": "object",
+                  "required": ["name", "value"],
+                  "title": "WORKLOAD_DOMAIN_ID",
+                  "description": "\nRules:\n\n---\n\n- Minimum occurrences must be at least 1\n- Maximum occurrences must be at most 1\n"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Characteristic"
+          },
+          "id": {
+            "type": "string",
+            "title": "id",
+            "description": "- The value must follow naming convention: OrganizationName,VCenterHostname"
+          }
+        },
+        "type": "object",
+        "required": ["externalReference", "partyCharacteristic", "id"],
+        "title": "ReadOrganizationTmfOrganization",
+        "description": "ReadOrganizationTmfOrganization Service."
+      },
+      "PartyV1ValidationError": {
+        "properties": {
+          "loc": {
+            "items": { "anyOf": [{ "type": "string" }, { "type": "integer" }] },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": { "type": "string", "title": "Message" },
+          "type": { "type": "string", "title": "Error Type" },
+          "input": { "title": "Input" },
+          "ctx": { "type": "object", "title": "Context" }
+        },
+        "type": "object",
+        "required": ["loc", "msg", "type"],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "customerToken": {
+        "type": "oauth2",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "/auth/v1/user/token",
+            "scopes": {}
+          }
+        }
+      }
+    }
+  }
+}

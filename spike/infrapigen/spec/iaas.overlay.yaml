@@ -1,0 +1,54 @@
+# Curation overlay — cerberus/iaas (flex). Applied by oapi-codegen via
+# output-options.overlay. Replays on every upstream document bump without
+# merge conflicts; see curation-iaas.md for the evidence and the pending
+# live-call verification.
+overlay: "1.0.0"
+info:
+  title: CloudAvenue iaas curation
+  version: 1.0.0
+actions:
+  # Upstream defect: the list responses declare a $ref (paginated wrapper
+  # object) AND type: array siblings, which 3.1 merges into a contradiction
+  # (paginated object ⊓ array). Counts travel in the X-Result-Count /
+  # X-Total-Count headers, so the wrapper's totalCount would be redundant:
+  # the body is the array. Keep the array, drop the $ref sibling.
+  - target: $.paths['/iaas/v1/vdc'].get.responses['200'].content['application/json'].schema['$ref']
+    remove: true
+  - target: $.paths['/data/v2/tasks'].get.responses['200'].content['application/json'].schema['$ref']
+    remove: true
+  # Curation (metadata only): the FastAPI-generated document has no
+  # operationIds, so apigen sees no operation. Ids added here are ours; they
+  # name endpoint definitions and must not drift from upstream routes.
+  - target: $.paths['/iaas/v1/vdc'].get
+    update: {operationId: searchVdc}
+  - target: $.paths['/iaas/v1/vdc'].post
+    update: {operationId: createVdc}
+  - target: $.paths['/iaas/v1/vdc/{vdcId}'].get
+    update: {operationId: getVdcById}
+  - target: $.paths['/iaas/v1/vdc/{vdcId}'].patch
+    update: {operationId: updateVdc}
+  - target: $.paths['/iaas/v1/vdc/{vdcId}'].delete
+    update: {operationId: deleteVdc}
+  - target: $.paths['/data/v2/tasks'].get
+    update: {operationId: searchTasks}
+  - target: $.paths['/data/v2/tasks/{id}'].get
+    update: {operationId: getTaskById}
+  # Curation: keep the TMF characteristic bag opaque at the wire level.
+  # Without this, oapi-codegen builds a shape-scored union over the anyOf
+  # variants and can silently misdecode (two variants share the shape
+  # {name,value string}). We override the array's item type to the hand
+  # written envelope tmf.Characteristic ({name, value json.RawMessage}); the
+  # array wrapper then yields []tmf.Characteristic. Resolving value from name
+  # is client-layer business, not a wire concern.
+  - target: $['components']['schemas']['IaasV1ReadVdcFlexTmfService']['properties']['serviceCharacteristic']['items']
+    update:
+      x-go-type: tmf.Characteristic
+      x-go-type-import: {path: spike/infrapigen/tmf, name: tmf}
+  - target: $['components']['schemas']['IaasV1CreateVdcFlexTmfService']['properties']['serviceCharacteristic']['items']
+    update:
+      x-go-type: tmf.Characteristic
+      x-go-type-import: {path: spike/infrapigen/tmf, name: tmf}
+  - target: $['components']['schemas']['IaasV1UpdateVdcFlexTmfService']['properties']['serviceCharacteristic']['items']
+    update:
+      x-go-type: tmf.Characteristic
+      x-go-type-import: {path: spike/infrapigen/tmf, name: tmf}
